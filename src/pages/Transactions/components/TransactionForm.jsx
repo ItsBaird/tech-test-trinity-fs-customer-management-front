@@ -94,10 +94,10 @@ const TypeOption = ({ type, selected, onSelect }) => (
 const StateBadge = ({ state }) => {
   const styles = {
     ACTIVA:    "bg-[#DCFCE7] text-[#166534]",
-    BLOQUEADA: "bg-amber-50 text-amber-700",
+    INACTIVA:  "bg-amber-50 text-amber-700",
     CANCELADA: "bg-red-50 text-red-700",
   };
-  const labels = { ACTIVA: "Activa", BLOQUEADA: "Bloqueada", CANCELADA: "Cancelada" };
+  const labels = { ACTIVA: "Activa", INACTIVA: "Inactiva", CANCELADA: "Cancelada" };
   return (
     <span className={`
       inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium

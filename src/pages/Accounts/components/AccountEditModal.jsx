@@ -3,7 +3,7 @@ import Modal from "../../../components/ui/Modal";
 
 const ACCOUNT_STATES = [
   { value: "ACTIVA",    label: "Activa",    color: "text-[#16A34A]" },
-  { value: "BLOQUEADA", label: "Bloqueada", color: "text-amber-600"  },
+  { value: "INACTIVA",  label: "Inactiva",  color: "text-amber-600"  },
   { value: "CANCELADA", label: "Cancelada", color: "text-red-600"    },
 ];
 
