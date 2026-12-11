@@ -14,10 +14,10 @@ const formatDate = (dateStr) => {
 const StateBadge = ({ state }) => {
   const styles = {
     ACTIVA:    "bg-[#DCFCE7] text-[#166534] border-[#16A34A]/20",
-    BLOQUEADA: "bg-amber-50 text-amber-700 border-amber-200",
+    INACTIVA:  "bg-amber-50 text-amber-700 border-amber-200",
     CANCELADA: "bg-red-50   text-red-700   border-red-200",
   };
-  const labels = { ACTIVA: "Activa", BLOQUEADA: "Bloqueada", CANCELADA: "Cancelada" };
+  const labels = { ACTIVA: "Activa", INACTIVA: "Inactiva", CANCELADA: "Cancelada" };
   return (
     <span className={`
       inline-flex items-center px-2 py-0.5 rounded-md
