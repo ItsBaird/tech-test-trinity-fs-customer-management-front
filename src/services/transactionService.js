@@ -12,6 +12,17 @@ export const getTransactionById = async (id) => {
   return res.json();
 };
 
+export const getTransactionsByAccount = async (accountId) => {
+  const res = await fetch(`${BASE_URL}/transactions/api/getByAccount/${accountId}`);
+
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.message || 'Error al obtener el estado de cuenta');
+  }
+
+  return res.json();
+};
+
 export const createTransaction = async (payload) => {
   const res = await fetch(`${BASE_URL}/transactions/api/create`, {
     method: 'POST',

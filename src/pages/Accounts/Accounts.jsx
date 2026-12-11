@@ -3,6 +3,7 @@ import AccountTable       from "./components/AccountTable";
 import AccountForm        from "./components/AccountForm";
 import AccountEditModal   from "./components/AccountEditModal";
 import AccountDeleteModal from "./components/AccountDeleteModal";
+import AccountStatementModal from "./components/AccountStatementModal";
 import Modal              from "../../components/ui/Modal";
 import {
   getAllAccounts,
@@ -10,6 +11,7 @@ import {
   patchAccount,
   deleteAccount,
 } from "../../services/accountService";
+import { getTransactionsByAccount } from "../../services/transactionService";
 
 /* ─── Toast ─── */
 const Toast = ({ message, type = "success", onClose }) => {
@@ -79,6 +81,10 @@ const Accounts = () => {
   const [editTarget,    setEditTarget]    = useState(null);
   const [deleteTarget,  setDeleteTarget]  = useState(null);
 
+  const [statementTarget,  setStatementTarget]  = useState(null);
+  const [statementTxs,     setStatementTxs]     = useState([]);
+  const [statementLoading, setStatementLoading] = useState(false);
+
   const [saving,        setSaving]        = useState(false);
   const [deleting,      setDeleting]      = useState(false);
 
@@ -119,6 +125,27 @@ const Accounts = () => {
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  /* ── Estado de cuenta ── */
+  const handleStatement = async (account) => {
+    setStatementTarget(account);
+    setStatementTxs([]);
+    setStatementLoading(true);
+    try {
+      const data = await getTransactionsByAccount(account.id);
+      setStatementTxs(data);
+    } catch (err) {
+      const msg = (err.message ?? "").toLowerCase();
+      if (msg.includes("not found")) {
+        notify("La cuenta ya no existe.", "warning");
+      } else {
+        notify("No se pudo cargar el estado de cuenta.", "error");
+      }
+      setStatementTarget(null);
+    } finally {
+      setStatementLoading(false);
     }
   };
 
@@ -203,6 +230,7 @@ const Accounts = () => {
         <AccountTable
           accounts={accounts}
           isLoading={loading}
+          onStatement={handleStatement}
           onEdit={handleEdit}
           onDelete={handleDelete}
         />
@@ -229,6 +257,14 @@ const Accounts = () => {
         onSubmit={handleSaveEdit}
         onCancel={() => setEditTarget(null)}
         isLoading={saving}
+      />
+
+      {/* Modal estado de cuenta */}
+      <AccountStatementModal
+        account={statementTarget}
+        transactions={statementTxs}
+        isLoading={statementLoading}
+        onClose={() => setStatementTarget(null)}
       />
 
       {/* Modal eliminar */}

@@ -59,6 +59,12 @@ const GmfBadge = ({ exempt }) =>
   );
 
 /* ── Icons ── */
+const StatementIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+);
+
 const EditIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
     <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -131,7 +137,7 @@ const EmptyStateCard = () => (
 );
 
 /* ── Card mobile ── */
-const AccountCard = ({ account: a, onEdit, onDelete }) => (
+const AccountCard = ({ account: a, onStatement, onEdit, onDelete }) => (
   <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
     <div className="flex items-start justify-between gap-2 mb-3">
       <div className="min-w-0">
@@ -164,6 +170,16 @@ const AccountCard = ({ account: a, onEdit, onDelete }) => (
 
     <div className="flex gap-2 pt-3 border-t border-gray-100">
       <button
+        onClick={() => onStatement(a)}
+        className="
+          flex-1 flex items-center justify-center gap-2 py-2 rounded-lg
+          text-sm font-medium text-sky-700 bg-sky-50 hover:bg-sky-100
+          transition-colors focus:outline-none focus:ring-2 focus:ring-sky-300
+        "
+      >
+        <StatementIcon/> Movimientos
+      </button>
+      <button
         onClick={() => onEdit(a)}
         className="
           flex-1 flex items-center justify-center gap-2 py-2 rounded-lg
@@ -190,7 +206,7 @@ const AccountCard = ({ account: a, onEdit, onDelete }) => (
 /* ── Componente principal ── */
 const COLUMNS = ["Número", "Tipo", "Estado", "Saldo", "GMF", "Cliente", "Creación", ""];
 
-const AccountTable = ({ accounts = [], onEdit, onDelete, isLoading = false }) => (
+const AccountTable = ({ accounts = [], onStatement, onEdit, onDelete, isLoading = false }) => (
   <>
     {/* MOBILE */}
     <div className="md:hidden space-y-3">
@@ -199,7 +215,7 @@ const AccountTable = ({ accounts = [], onEdit, onDelete, isLoading = false }) =>
         : accounts.length === 0
           ? <EmptyStateCard/>
           : accounts.map((a) => (
-              <AccountCard key={a.id} account={a} onEdit={onEdit} onDelete={onDelete}/>
+              <AccountCard key={a.id} account={a} onStatement={onStatement} onEdit={onEdit} onDelete={onDelete}/>
             ))
       }
     </div>
@@ -244,6 +260,13 @@ const AccountTable = ({ accounts = [], onEdit, onDelete, isLoading = false }) =>
                         translate-x-1 group-hover:translate-x-0
                         transition-all duration-150
                       ">
+                        <button
+                          onClick={() => onStatement(a)}
+                          title="Ver estado de cuenta"
+                          className="w-8 h-8 flex items-center justify-center rounded-lg text-sky-500 hover:text-sky-700 hover:bg-sky-50 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-300"
+                        >
+                          <StatementIcon/>
+                        </button>
                         <button
                           onClick={() => onEdit(a)}
                           title="Editar cuenta"
