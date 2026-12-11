@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import AccountTable       from "./components/AccountTable";
 import AccountForm        from "./components/AccountForm";
 import AccountEditModal   from "./components/AccountEditModal";
@@ -12,6 +12,7 @@ import {
   deleteAccount,
 } from "../../services/accountService";
 import { getTransactionsByAccount } from "../../services/transactionService";
+import { getAllCustomers } from "../../services/customerService";
 
 /* ─── Toast ─── */
 const Toast = ({ message, type = "success", onClose }) => {
@@ -75,6 +76,7 @@ const Toast = ({ message, type = "success", onClose }) => {
 /* ─── Página principal ─── */
 const Accounts = () => {
   const [accounts,      setAccounts]      = useState([]);
+  const [customers,     setCustomers]     = useState([]);
   const [loading,       setLoading]       = useState(true);
 
   const [formOpen,      setFormOpen]      = useState(false);
@@ -95,8 +97,14 @@ const Accounts = () => {
   const fetchAccounts = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await getAllAccounts();
-      setAccounts(data);
+      // Los clientes solo se usan para mostrar nombre y documento:
+      // si fallan, la tabla sigue mostrando las cuentas con el id del cliente.
+      const [accountsData, customersData] = await Promise.all([
+        getAllAccounts(),
+        getAllCustomers().catch(() => []),
+      ]);
+      setAccounts(accountsData);
+      setCustomers(customersData);
     } catch {
       notify("No se pudieron cargar las cuentas.", "error");
     } finally {
@@ -105,6 +113,12 @@ const Accounts = () => {
   }, []);
 
   useEffect(() => { fetchAccounts(); }, [fetchAccounts]);
+
+  /* ── Índice de clientes por id para cruzar con customerId ── */
+  const customersById = useMemo(
+    () => new Map(customers.map((c) => [c.id, c])),
+    [customers]
+  );
 
   /* ── Crear ── */
   const handleCreate = async (payload) => {
@@ -229,6 +243,7 @@ const Accounts = () => {
         {/* Tabla / Cards */}
         <AccountTable
           accounts={accounts}
+          customersById={customersById}
           isLoading={loading}
           onStatement={handleStatement}
           onEdit={handleEdit}

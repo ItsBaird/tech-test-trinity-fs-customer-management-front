@@ -58,6 +58,21 @@ const GmfBadge = ({ exempt }) =>
     <span className="text-xs text-gray-400">No exenta</span>
   );
 
+/* ── Cliente: nombre + documento (id solo como respaldo) ── */
+const CustomerInfo = ({ customer, customerId }) =>
+  customer ? (
+    <div className="min-w-0">
+      <p className="font-medium text-gray-800 truncate">
+        {customer.names} {customer.surnames}
+      </p>
+      <p className="text-xs text-gray-400 font-mono tabular-nums">
+        {customer.identificationType} {customer.identificationNumber}
+      </p>
+    </div>
+  ) : (
+    <span className="text-gray-500 font-mono text-xs tabular-nums">#{customerId}</span>
+  );
+
 /* ── Icons ── */
 const StatementIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
@@ -137,7 +152,7 @@ const EmptyStateCard = () => (
 );
 
 /* ── Card mobile ── */
-const AccountCard = ({ account: a, onStatement, onEdit, onDelete }) => (
+const AccountCard = ({ account: a, customer, onStatement, onEdit, onDelete }) => (
   <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
     <div className="flex items-start justify-between gap-2 mb-3">
       <div className="min-w-0">
@@ -159,8 +174,8 @@ const AccountCard = ({ account: a, onStatement, onEdit, onDelete }) => (
         <dd className="mt-0.5"><GmfBadge exempt={a.gmfExempt}/></dd>
       </div>
       <div>
-        <dt className="text-gray-400 uppercase tracking-wide font-medium">Cliente ID</dt>
-        <dd className="text-gray-700 mt-0.5">#{a.customerId}</dd>
+        <dt className="text-gray-400 uppercase tracking-wide font-medium">Cliente</dt>
+        <dd className="mt-0.5"><CustomerInfo customer={customer} customerId={a.customerId}/></dd>
       </div>
       <div>
         <dt className="text-gray-400 uppercase tracking-wide font-medium">Creación</dt>
@@ -206,7 +221,7 @@ const AccountCard = ({ account: a, onStatement, onEdit, onDelete }) => (
 /* ── Componente principal ── */
 const COLUMNS = ["Número", "Tipo", "Estado", "Saldo", "GMF", "Cliente", "Creación", ""];
 
-const AccountTable = ({ accounts = [], onStatement, onEdit, onDelete, isLoading = false }) => (
+const AccountTable = ({ accounts = [], customersById = new Map(), onStatement, onEdit, onDelete, isLoading = false }) => (
   <>
     {/* MOBILE */}
     <div className="md:hidden space-y-3">
@@ -215,7 +230,7 @@ const AccountTable = ({ accounts = [], onStatement, onEdit, onDelete, isLoading 
         : accounts.length === 0
           ? <EmptyStateCard/>
           : accounts.map((a) => (
-              <AccountCard key={a.id} account={a} onStatement={onStatement} onEdit={onEdit} onDelete={onDelete}/>
+              <AccountCard key={a.id} account={a} customer={customersById.get(a.customerId)} onStatement={onStatement} onEdit={onEdit} onDelete={onDelete}/>
             ))
       }
     </div>
@@ -251,7 +266,7 @@ const AccountTable = ({ accounts = [], onStatement, onEdit, onDelete, isLoading 
                     <td className="px-4 py-3.5"><StateBadge state={a.accountState}/></td>
                     <td className="px-4 py-3.5 font-semibold text-gray-800 whitespace-nowrap tabular-nums">{fmt(a.balance)}</td>
                     <td className="px-4 py-3.5"><GmfBadge exempt={a.gmfExempt}/></td>
-                    <td className="px-4 py-3.5 text-gray-500 font-mono text-xs tabular-nums">#{a.customerId}</td>
+                    <td className="px-4 py-3.5 max-w-[14rem]"><CustomerInfo customer={customersById.get(a.customerId)} customerId={a.customerId}/></td>
                     <td className="px-4 py-3.5 text-gray-400 whitespace-nowrap text-xs tabular-nums">{formatDate(a.createdAt)}</td>
                     <td className="px-4 py-3.5">
                       <div className="
